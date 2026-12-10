@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rental_Booking__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Rental_Booking</label>
+    <referenceTo>Rental_Booking__c</referenceTo>
+    <relationshipLabel>Maintenance_Record</relationshipLabel>
+    <relationshipName>Maintenance_Record</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

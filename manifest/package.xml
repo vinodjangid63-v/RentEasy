@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <types>
+        <members>*</members>
+        <name>CustomObject</name>
+    </types>
+
+    <types>
+    <members>BookingLineItemHandler</members>
+    <members>BookingLineItemHandlerTest</members>
+    <members>EquipmentAvailabilityController</members>
+    <members>EquipmentAvailabilityControllerTest</members>
+    <members>EquipmentAvailabilityService</members>
+    <members>EquipmentBookingController</members>
+    <members>LateFeeBatch</members>
+    <members>LateFeeBatchTest</members>
+    <members>LateFeeScheduler</members>
+    <members>LateFeeSchedulerTest</members>
+    <members>RentalValidationRulesTest</members>
+    <members>TestDataFactory</members>
+    <members>WarehouseBoardController</members>
+    <members>WarehouseBoardControllerTest</members>
+    <name>ApexClass</name>
+</types>
+
+    <types>
+    <members>BookingLineItemTrigger</members>
+    <name>ApexTrigger</name>
+</types>
+
+    <types>
+        <members>*</members>
+        <name>Flow</name>
+    </types>
+
+    <types>
+        <members>*</members>
+        <name>LightningComponentBundle</name>
+    </types>
+
+    <types>
+        <members>Rental_Booking__c.High_Value_Booking_Approval</members>
+        <name>ApprovalProcess</name>
+    </types>
+
+    <types>
+        <members>RentEasy_End_User</members>
+        <name>PermissionSet</name>
+    </types>
+
+    <types>
+        <members>Rental_Setting.Default</members>
+        <name>CustomMetadata</name>
+    </types>
+
+    <version>68.0</version>
+</Package>

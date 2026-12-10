@@ -1,0 +1,90 @@
+<template>
+    <lightning-card title="Equipment Availability" icon-name="standard:asset_object">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+
+            <!-- Filters -->
+            <lightning-layout multiple-rows>
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-combobox
+                        label="Warehouse"
+                        placeholder="Select a warehouse"
+                        value={warehouseId}
+                        options={warehouseOptions}
+                        onchange={handleWarehouseChange}
+                        required>
+                    </lightning-combobox>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-combobox
+                        label="Category"
+                        value={category}
+                        options={categoryOptions}
+                        onchange={handleCategoryChange}>
+                    </lightning-combobox>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        type="date"
+                        label="Start Date"
+                        value={startDate}
+                        onchange={handleStartDateChange}
+                        required>
+                    </lightning-input>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        type="date"
+                        label="End Date"
+                        value={endDate}
+                        onchange={handleEndDateChange}
+                        required>
+                    </lightning-input>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <div class="slds-m-top_small">
+                <lightning-button
+                    label="Search Equipment"
+                    variant="brand"
+                    onclick={handleSearch}
+                    disabled={isBusy}>
+                </lightning-button>
+            </div>
+
+            <!-- Results -->
+            <div class="slds-m-top_large slds-is-relative">
+                <template lwc:if={isLoading}>
+                    <lightning-spinner alternative-text="Loading equipment" size="small"></lightning-spinner>
+                </template>
+
+                <template lwc:if={hasResults}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={displayedEquipment}
+                        columns={columns}
+                        selected-rows={selectedEquipmentIds}
+                        onrowselection={handleRowSelection}>
+                    </lightning-datatable>
+                </template>
+                <template lwc:elseif={showEmptyMessage}>
+                    <p class="slds-text-color_weak slds-p-around_small">
+                        No equipment is free for these dates with the selected filters.
+                    </p>
+                </template>
+            </div>
+
+            <!-- Add -->
+            <div class="slds-m-top_medium slds-text-align_right">
+                <lightning-button
+                    label={addButtonLabel}
+                    variant="brand"
+                    onclick={handleAddEquipment}
+                    disabled={disableAdd}>
+                </lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>

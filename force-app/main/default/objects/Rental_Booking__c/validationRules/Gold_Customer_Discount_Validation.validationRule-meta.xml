@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Gold_Customer_Discount_Validation</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND (
+  Discount_Percent__c &gt; 0.15,
+  ISPICKVAL (Account__r.Customer_Tier__c, &quot;Gold&quot;) = FALSE
+)</errorConditionFormula>
+    <errorMessage>Discount above 15% is allowed only when the Account is Gold tier</errorMessage>
+</ValidationRule>
