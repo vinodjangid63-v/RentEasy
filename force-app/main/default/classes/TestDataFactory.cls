@@ -7,29 +7,25 @@ public class TestDataFactory {
     }
 
     public static Account createAccount(String tier) {
-        Account a = new Account(
-            Name = 'Test ' + tier + ' ' + String.valueOf(Math.abs(Crypto.getRandomInteger())),
-            Customer_Tier__c = tier
-        );
+        Account a = new Account(Name = 'Test ' + tier + ' ' + String.valueOf(Math.abs(Crypto.getRandomInteger())),Customer_Tier__c = tier);
         insert a;
         return a;
     }
     
     // ---------- Warehouse ----------
     public static Warehouse__c createWarehouse(String name, String city) {
-        Warehouse__c w = new Warehouse__c(Name = name, City__c = city); // adjust City__c if your field differs
+        Warehouse__c w = new Warehouse__c(Name = name, City__c = city); 
         insert w;
         return w;
     }
 
     // ---------- Equipment ----------
-    // not inserted (build only)
     public static Equipment__c buildEquipment(Id warehouseId, String status) {
         return new Equipment__c(
             Name = 'Equip ' + uniq(),
             Warehouse__c = warehouseId,
             Status__c = status,
-            Daily_Rate__c = 100 // adjust if your rate field differs
+            Daily_Rate__c = 100 
         );
     }
 
@@ -67,10 +63,7 @@ public class TestDataFactory {
 
     // ---------- Booking Line Item ----------
     public static Booking_Line_Item__c createBookingLineItem(Id equipmentId, Id bookingId) {
-        Booking_Line_Item__c li = new Booking_Line_Item__c(
-            Equipment__c = equipmentId,
-            Rental_Booking__c = bookingId
-        );
+        Booking_Line_Item__c li = new Booking_Line_Item__c(Equipment__c = equipmentId,Rental_Booking__c = bookingId);
         insert li;
         return li;
     }
