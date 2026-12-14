@@ -52,8 +52,7 @@ public class BookingLineItemHandler {
             Booking_Line_Item__c a = records[i];
             Rental_Booking__c b1 = bookings.get(a.Rental_Booking__c);
 
-            if (a.Equipment__c == null || b1 == null ||b1.Start_Date__c == null || b1.End_Date__c == null ||
-                !statuses.contains(b1.Status__c)) 
+            if (a.Equipment__c == null || b1 == null ||b1.Start_Date__c == null || b1.End_Date__c == null ||!statuses.contains(b1.Status__c)) 
                 continue;
 
             for (Integer j = i + 1; j < records.size(); j++) {
@@ -61,8 +60,8 @@ public class BookingLineItemHandler {
                 Booking_Line_Item__c b = records[j];
                 Rental_Booking__c b2 = bookings.get(b.Rental_Booking__c);
 
-                if (a.Equipment__c != b.Equipment__c ||a.Rental_Booking__c == b.Rental_Booking__c ||b2 == null || b2.Start_Date__c == null ||
-                    b2.End_Date__c == null ||!statuses.contains(b2.Status__c)) 
+                if (a.Equipment__c != b.Equipment__c ||a.Rental_Booking__c == b.Rental_Booking__c ||b2 == null || 
+                b2.Start_Date__c == null ||b2.End_Date__c == null ||!statuses.contains(b2.Status__c)) 
                     continue;
 
                 if (b1.Start_Date__c <= b2.End_Date__c && b1.End_Date__c >= b2.Start_Date__c) {
