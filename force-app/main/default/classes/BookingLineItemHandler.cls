@@ -1,15 +1,13 @@
 public class BookingLineItemHandler {
 
-    public static void validateDoubleBooking(List<Booking_Line_Item__c> newRecords) {
+    public static void validateDoubleBooking(List<Booking_Line_Item__c> records) {
 
         Set<Id> equipmentIds = new Set<Id>();
         Set<Id> bookingIds = new Set<Id>();
 
-        Set<String> activeStatuses = new Set<String>{
-            'Pending Approval', 'Confirmed', 'Active'
-        };
+        Set<String> statuses = new Set<String>{'Pending Approval', 'Confirmed', 'Active'};
 
-        for (Booking_Line_Item__c item : newRecords) {
+        for (Booking_Line_Item__c item : records) {
             if (item.Equipment__c != null)
                 equipmentIds.add(item.Equipment__c);
 
@@ -17,101 +15,59 @@ public class BookingLineItemHandler {
                 bookingIds.add(item.Rental_Booking__c);
         }
 
-        if (equipmentIds.isEmpty() || bookingIds.isEmpty()) return;
+        if (equipmentIds.isEmpty() || bookingIds.isEmpty())
+            return;
 
-        Map<Id, Rental_Booking__c> newBookings =
-            new Map<Id, Rental_Booking__c>([
-                SELECT Id, Start_Date__c, End_Date__c, Status__c
-                FROM Rental_Booking__c
-                WHERE Id IN :bookingIds
-            ]);
+        Map<Id, Rental_Booking__c> bookings = new Map<Id, Rental_Booking__c>([SELECT Id, Start_Date__c, End_Date__c, Status__c
+            FROM Rental_Booking__c WHERE Id IN :bookingIds]);
 
-        List<Booking_Line_Item__c> existingItems = [
-            SELECT Id, Equipment__c, Rental_Booking__c,
-                   Rental_Booking__r.Start_Date__c,
-                   Rental_Booking__r.End_Date__c,
-                   Rental_Booking__r.Status__c
-            FROM Booking_Line_Item__c
-            WHERE Equipment__c IN :equipmentIds
-            AND Rental_Booking__r.Status__c IN :activeStatuses
-        ];
+        List<Booking_Line_Item__c> oldItems = [SELECT Id, Equipment__c, Rental_Booking__c,Rental_Booking__r.Start_Date__c,Rental_Booking__r.End_Date__c
+            FROM Booking_Line_Item__c WHERE Equipment__c IN :equipmentIds AND Rental_Booking__r.Status__c IN :statuses];
 
-        // Check existing database bookings
-        for (Booking_Line_Item__c newItem : newRecords) {
+        for (Booking_Line_Item__c item : records) {
 
-            if (newItem.Equipment__c == null ||
-                newItem.Rental_Booking__c == null) continue;
+            Rental_Booking__c b = bookings.get(item.Rental_Booking__c);
 
-            Rental_Booking__c newBooking =
-                newBookings.get(newItem.Rental_Booking__c);
+            if (item.Equipment__c == null || b == null ||b.Start_Date__c == null || b.End_Date__c == null ||
+                !statuses.contains(b.Status__c)) 
+                continue;
 
-            if (newBooking == null ||
-                newBooking.Start_Date__c == null ||
-                newBooking.End_Date__c == null ||
-                !activeStatuses.contains(newBooking.Status__c)) continue;
+            for (Booking_Line_Item__c old : oldItems) {
 
-            for (Booking_Line_Item__c oldItem : existingItems) {
+                if (old.Id == item.Id ||old.Equipment__c != item.Equipment__c ||
+                    old.Rental_Booking__c == item.Rental_Booking__c) 
+                    continue;
 
-                if (oldItem.Id == newItem.Id) continue;
-                if (oldItem.Equipment__c != newItem.Equipment__c) continue;
-                if (oldItem.Rental_Booking__c == newItem.Rental_Booking__c) continue;
+                Date s = old.Rental_Booking__r.Start_Date__c;
+                Date e = old.Rental_Booking__r.End_Date__c;
 
-                Date oldStart = oldItem.Rental_Booking__r.Start_Date__c;
-                Date oldEnd = oldItem.Rental_Booking__r.End_Date__c;
-
-                if (oldStart == null || oldEnd == null) continue;
-
-                if (newBooking.Start_Date__c <= oldEnd &&
-                    newBooking.End_Date__c >= oldStart) {
-
-                    newItem.addError(
-                        'This equipment is already booked for overlapping dates.'
-                    );
+                if (s != null && e != null && b.Start_Date__c <= e && b.End_Date__c >= s) {
+                    item.addError('Equipment already booked');
                 }
             }
         }
 
-        // Check records within the same transaction
-        for (Integer i = 0; i < newRecords.size(); i++) {
+        for (Integer i = 0; i < records.size(); i++) {
 
-            Booking_Line_Item__c item1 = newRecords[i];
+            Booking_Line_Item__c a = records[i];
+            Rental_Booking__c b1 = bookings.get(a.Rental_Booking__c);
 
-            if (item1.Equipment__c == null ||
-                item1.Rental_Booking__c == null) continue;
+            if (a.Equipment__c == null || b1 == null ||b1.Start_Date__c == null || b1.End_Date__c == null ||
+                !statuses.contains(b1.Status__c)) 
+                continue;
 
-            Rental_Booking__c booking1 =
-                newBookings.get(item1.Rental_Booking__c);
+            for (Integer j = i + 1; j < records.size(); j++) {
 
-            if (booking1 == null ||
-                booking1.Start_Date__c == null ||
-                booking1.End_Date__c == null ||
-                !activeStatuses.contains(booking1.Status__c)) continue;
+                Booking_Line_Item__c b = records[j];
+                Rental_Booking__c b2 = bookings.get(b.Rental_Booking__c);
 
-            for (Integer j = i + 1; j < newRecords.size(); j++) {
+                if (a.Equipment__c != b.Equipment__c ||a.Rental_Booking__c == b.Rental_Booking__c ||b2 == null || b2.Start_Date__c == null ||
+                    b2.End_Date__c == null ||!statuses.contains(b2.Status__c)) 
+                    continue;
 
-                Booking_Line_Item__c item2 = newRecords[j];
-
-                if (item2.Equipment__c != item1.Equipment__c) continue;
-                if (item2.Rental_Booking__c == item1.Rental_Booking__c) continue;
-
-                Rental_Booking__c booking2 =
-                    newBookings.get(item2.Rental_Booking__c);
-
-                if (booking2 == null ||
-                    booking2.Start_Date__c == null ||
-                    booking2.End_Date__c == null ||
-                    !activeStatuses.contains(booking2.Status__c)) continue;
-
-                if (booking1.Start_Date__c <= booking2.End_Date__c &&
-                    booking1.End_Date__c >= booking2.Start_Date__c) {
-
-                    item1.addError(
-                        'This equipment is already booked for overlapping dates.'
-                    );
-
-                    item2.addError(
-                        'This equipment is already booked for overlapping dates.'
-                    );
+                if (b1.Start_Date__c <= b2.End_Date__c && b1.End_Date__c >= b2.Start_Date__c) {
+                    a.addError('Equipment already booked');
+                    b.addError('Equipment already booked');
                 }
             }
         }
