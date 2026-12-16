@@ -8,13 +8,13 @@ public class BookingLineItemHandler {
         Set<String> statuses = new Set<String>{'Pending Approval', 'Confirmed', 'Active'};
 
         for (Booking_Line_Item__c item : records) {
-            if (item.Equipment__c != null)
+            if (item.Equipment__c != null){
                 equipmentIds.add(item.Equipment__c);
-
-            if (item.Rental_Booking__c != null)
-                bookingIds.add(item.Rental_Booking__c);
+            }    
+            if (item.Rental_Booking__c != null){
+              bookingIds.add(item.Rental_Booking__c);  
+            } 
         }
-
         if (equipmentIds.isEmpty() || bookingIds.isEmpty()){
             return;
         }
