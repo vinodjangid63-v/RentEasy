@@ -12,24 +12,16 @@ public class TestDataFactory {
         return a;
     }
     
-    // ---------- Warehouse ----------
     public static Warehouse__c createWarehouse(String name, String city) {
         Warehouse__c w = new Warehouse__c(Name = name, City__c = city); 
         insert w;
         return w;
     }
 
-    // ---------- Equipment ----------
     public static Equipment__c buildEquipment(Id warehouseId, String status) {
-        return new Equipment__c(
-            Name = 'Equip ' + uniq(),
-            Warehouse__c = warehouseId,
-            Status__c = status,
-            Daily_Rate__c = 100 
-        );
+        return new Equipment__c(Name = 'Equip ' + uniq(),Warehouse__c = warehouseId,Status__c = status,Daily_Rate__c = 100 );
     }
 
-    // inserted, Available, 100/day, in a fresh warehouse
     public static Equipment__c createEquipment() {
         Warehouse__c w = createWarehouse('WH ' + uniq(), 'Pune');
         Equipment__c e = buildEquipment(w.Id, 'Available');
@@ -46,13 +38,8 @@ public class TestDataFactory {
         return items;
     }
 
-    // ---------- Rental Booking ----------
     public static Rental_Booking__c createBooking(String status, Date startDate, Date endDate) {
-        Rental_Booking__c b = new Rental_Booking__c(
-            Status__c = status,
-            Start_Date__c = startDate,
-            End_Date__c = endDate
-        );
+        Rental_Booking__c b = new Rental_Booking__c(Status__c = status,Start_Date__c = startDate,End_Date__c = endDate);
         insert b;
         return b;
     }
@@ -61,7 +48,6 @@ public class TestDataFactory {
         return createBooking('Draft', Date.today(), Date.today().addDays(3));
     }
 
-    // ---------- Booking Line Item ----------
     public static Booking_Line_Item__c createBookingLineItem(Id equipmentId, Id bookingId) {
         Booking_Line_Item__c li = new Booking_Line_Item__c(Equipment__c = equipmentId,Rental_Booking__c = bookingId);
         insert li;
