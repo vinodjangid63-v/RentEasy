@@ -1,3 +1,4 @@
+
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
@@ -18,25 +19,30 @@ const ALL_CATEGORIES = { label: 'All Categories', value: '' };
 
 function reduceError(error) {
     if (!error) return 'Unknown error';
-    if (Array.isArray(error.body)) return error.body.map((e) => e.message).join(', ');
-    if (error.body && error.body.pageErrors && error.body.pageErrors.length) {
+
+    if (Array.isArray(error.body)) {
+        return error.body.map(e => e.message).join(', ');
+    }
+
+    if (error.body && error.body.pageErrors && error.body.pageErrors.length > 0) {
         return error.body.pageErrors[0].message;
     }
-    if (error.body && typeof error.body.message === 'string') return error.body.message;
-    if (typeof error.message === 'string') return error.message;
+
+    if (error.body && error.body.message) return error.body.message;
+    if (error.message) return error.message;
+
     return 'Unknown error';
 }
 
 export default class EquipmentAvailability extends LightningElement {
+
     @api recordId;
 
-    // filters (what the user is editing)
     warehouseId;
     category = '';
     startDate;
     endDate;
 
-    // filters that were actually searched (drive the wire)
     searchWarehouseId;
     searchCategory;
     searchStartDate;
@@ -53,22 +59,21 @@ export default class EquipmentAvailability extends LightningElement {
     isLoading = false;
     isAdding = false;
     datesEditedByUser = false;
+
     wiredAvailableResult;
 
     columns = [
-        { label: 'Asset Tag', fieldName: 'Asset_Tag__c', type: 'number', cellAttributes: { alignment: 'left' } },
+        { label: 'Asset Tag', fieldName: 'Asset_Tag__c', type: 'number' },
         { label: 'Equipment Name', fieldName: 'Name' },
         { label: 'Category', fieldName: 'Category__c' },
-        { label: 'Daily Rate', fieldName: 'Daily_Rate__c', type: 'currency', cellAttributes: { alignment: 'left' } },
-        { label: 'Deposit', fieldName: 'Deposit_Amount__c', type: 'currency', cellAttributes: { alignment: 'left' } },
+        { label: 'Daily Rate', fieldName: 'Daily_Rate__c', type: 'currency' },
+        { label: 'Deposit', fieldName: 'Deposit_Amount__c', type: 'currency' },
         { label: 'Status', fieldName: 'Status__c' }
     ];
 
-    // ---------- data ----------
     @wire(getRecord, { recordId: '$recordId', fields: [START_DATE, END_DATE] })
     wiredBooking({ data, error }) {
         if (data) {
-            // dates default from the booking, unless the user already typed their own
             if (!this.datesEditedByUser) {
                 this.startDate = getFieldValue(data, START_DATE);
                 this.endDate = getFieldValue(data, END_DATE);
@@ -81,10 +86,12 @@ export default class EquipmentAvailability extends LightningElement {
     @wire(getWarehouses)
     wiredWarehouses({ data, error }) {
         if (data) {
-            this.warehouseOptions = data.map((w) => ({
-                label: w.City__c ? `${w.Name} (${w.City__c})` : w.Name,
-                value: w.Id
-            }));
+            this.warehouseOptions = data.map(w => {
+                return {
+                    label: w.City__c ? w.Name + ' (' + w.City__c + ')' : w.Name,
+                    value: w.Id
+                };
+            });
         } else if (error) {
             this.showToast('Error', reduceError(error), 'error');
         }
@@ -99,7 +106,14 @@ export default class EquipmentAvailability extends LightningElement {
     })
     wiredCategories({ data, error }) {
         if (data) {
-            this.categoryOptions = [ALL_CATEGORIES, ...data.values.map((v) => ({ label: v.label, value: v.value }))];
+            this.categoryOptions = [ALL_CATEGORIES];
+
+            data.values.forEach(v => {
+                this.categoryOptions.push({
+                    label: v.label,
+                    value: v.value
+                });
+            });
         } else if (error) {
             this.showToast('Error', reduceError(error), 'error');
         }
@@ -113,21 +127,20 @@ export default class EquipmentAvailability extends LightningElement {
     })
     wiredAvailable(result) {
         this.wiredAvailableResult = result;
-        const { data, error } = result;
-        if (data) {
-            this.equipmentList = data;
+
+        if (result.data) {
+            this.equipmentList = result.data;
             this.selectedEquipmentIds = [];
             this.isLoading = false;
-        } else if (error) {
+        } else if (result.error) {
             this.equipmentList = [];
             this.isLoading = false;
-            this.showToast('Error', reduceError(error), 'error');
+            this.showToast('Error', reduceError(result.error), 'error');
         }
     }
 
-    // ---------- getters ----------
     get displayedEquipment() {
-        return this.equipmentList.filter((e) => !this.addedEquipmentIds.has(e.Id));
+        return this.equipmentList.filter(e => !this.addedEquipmentIds.has(e.Id));
     }
 
     get hasResults() {
@@ -147,11 +160,15 @@ export default class EquipmentAvailability extends LightningElement {
     }
 
     get addButtonLabel() {
-        const count = this.selectedEquipmentIds.length;
-        return count > 0 ? `Add ${count} Selected` : 'Add Selected Equipment';
+        let count = this.selectedEquipmentIds.length;
+
+        if (count > 0) {
+            return 'Add ' + count + ' Selected';
+        }
+
+        return 'Add Selected Equipment';
     }
 
-    // ---------- handlers ----------
     handleWarehouseChange(event) {
         this.warehouseId = event.detail.value;
     }
@@ -171,7 +188,7 @@ export default class EquipmentAvailability extends LightningElement {
     }
 
     handleRowSelection(event) {
-        this.selectedEquipmentIds = event.detail.selectedRows.map((row) => row.Id);
+        this.selectedEquipmentIds = event.detail.selectedRows.map(row => row.Id);
     }
 
     handleSearch() {
@@ -179,10 +196,12 @@ export default class EquipmentAvailability extends LightningElement {
             this.showToast('Error', 'Please select a Warehouse.', 'error');
             return;
         }
+
         if (!this.startDate || !this.endDate) {
             this.showToast('Error', 'Please select Start Date and End Date.', 'error');
             return;
         }
+
         if (this.startDate > this.endDate) {
             this.showToast('Error', 'Start Date cannot be after End Date.', 'error');
             return;
@@ -191,17 +210,17 @@ export default class EquipmentAvailability extends LightningElement {
         this.hasSearched = true;
         this.isLoading = true;
 
-        const unchanged =
+        let unchanged =
             this.searchWarehouseId === this.warehouseId &&
             this.searchCategory === this.category &&
             this.searchStartDate === this.startDate &&
             this.searchEndDate === this.endDate;
 
         if (unchanged && this.wiredAvailableResult) {
-            // same filters: ask the server again instead of showing cached data
-            refreshApex(this.wiredAvailableResult).finally(() => {
-                this.isLoading = false;
-            });
+            refreshApex(this.wiredAvailableResult)
+                .finally(() => {
+                    this.isLoading = false;
+                });
         } else {
             this.searchWarehouseId = this.warehouseId;
             this.searchCategory = this.category;
@@ -215,23 +234,35 @@ export default class EquipmentAvailability extends LightningElement {
             this.showToast('Error', 'Booking record not found.', 'error');
             return;
         }
+
         if (this.selectedEquipmentIds.length === 0) {
             this.showToast('Error', 'Please select equipment.', 'error');
             return;
         }
 
         this.isAdding = true;
-        const ids = [...this.selectedEquipmentIds];
-        try {
-            const added = await addEquipment({ equipmentIds: ids, bookingId: this.recordId });
+        let ids = this.selectedEquipmentIds;
 
-            ids.forEach((id) => this.addedEquipmentIds.add(id));
-            this.addedEquipmentIds = new Set(this.addedEquipmentIds); // re-render the table
+        try {
+            let added = await addEquipment({
+                equipmentIds: ids,
+                bookingId: this.recordId
+            });
+
+            ids.forEach(id => {
+                this.addedEquipmentIds.add(id);
+            });
+
             this.selectedEquipmentIds = [];
 
-            this.showToast('Success', `${added} equipment item(s) added to the booking.`, 'success');
-            // refresh the Booking Line Items related list and the record
+            this.showToast(
+                'Success',
+                added + ' equipment item(s) added to the booking.',
+                'success'
+            );
+
             this.dispatchEvent(new RefreshEvent());
+
         } catch (error) {
             this.showToast('Error', reduceError(error), 'error');
         } finally {
@@ -240,6 +271,10 @@ export default class EquipmentAvailability extends LightningElement {
     }
 
     showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        }));
     }
 }
