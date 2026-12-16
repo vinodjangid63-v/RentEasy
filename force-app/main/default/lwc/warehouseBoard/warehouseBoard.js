@@ -1,9 +1,6 @@
 import { LightningElement, track } from 'lwc';
-
 import getWarehouseSummary from '@salesforce/apex/WarehouseBoardController.getWarehouseSummary';
-
 import getEquipmentByWarehouse from '@salesforce/apex/WarehouseBoardController.getEquipmentByWarehouse';
-
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class WarehouseBoard extends LightningElement {
@@ -13,11 +10,8 @@ export default class WarehouseBoard extends LightningElement {
 
     selectedWarehouse = false;
 
-    columns = [
-        { label: 'Equipment Name', fieldName: 'Name' },
-        { label: 'Category', fieldName: 'Category__c' },
-        { label: 'Status', fieldName: 'Status__c' }
-    ];
+    columns = [{ label: 'Equipment Name', fieldName: 'Name' },{ label: 'Category', fieldName: 'Category__c' },
+        { label: 'Status', fieldName: 'Status__c' }];
 
     connectedCallback() {
         this.loadWarehouses();
@@ -52,20 +46,14 @@ export default class WarehouseBoard extends LightningElement {
         })
         .catch(error => {
             this.showToast(
-                'Error',
-                error.body?.message || 'Unable to load equipment.',
-                'error'
+                'Error',error.body?.message || 'Unable to load equipment.','error'
             );
         });
     }
 
     showToast(title, message, variant) {
         this.dispatchEvent(
-            new ShowToastEvent({
-                title,
-                message,
-                variant
-            })
+            new ShowToastEvent({title,message,variant})
         );
     }
 }
